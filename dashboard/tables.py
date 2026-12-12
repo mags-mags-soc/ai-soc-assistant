@@ -10,6 +10,7 @@ from typing import Final, Sequence
 import pandas as pd
 
 from soc.models import Alert
+from soc.suricata import is_suricata, suricata_event_fields
 
 from .metrics import mitre_ids, sort_alerts
 from .theme import severity_label
@@ -84,12 +85,14 @@ _EVENT_FIELDS: Final[tuple[str, ...]] = (
 
 
 def event_fields(alert: Alert) -> dict[str, str]:
-    """Return the notable decoded fields of a Windows EventChannel alert.
+    """Return notable decoded Suricata or Windows EventChannel fields.
 
     Sysmon alerts leave ``full_log`` empty and carry their fields in the Wazuh
     ``data`` block instead. Only string fields from :data:`_EVENT_FIELDS` are
     returned, so the caller never has to render a whole document.
     """
+    if is_suricata(alert):
+        return suricata_event_fields(alert)
     raw = alert.raw if isinstance(alert.raw, dict) else {}
     data = raw.get("data")
     if not isinstance(data, dict):

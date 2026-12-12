@@ -210,6 +210,9 @@ by Pydantic validation.
 
 ### Detection engineering
 
+- [Suricata alert triage through Wazuh](docs/detections/suricata-wazuh-triage.md)
+  — decoded network evidence and the limits of a signature match.
+
 - [Rule 92213 — PowerShell execution policy probe](docs/detections/92213-psscriptpolicytest.md)
   — one rule producing more alerts than every other rule combined, and how it
   was tuned without losing the evidence
