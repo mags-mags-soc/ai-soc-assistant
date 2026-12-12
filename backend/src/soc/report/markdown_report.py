@@ -6,10 +6,12 @@ file write. This makes reports easy to test and safe to regenerate.
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 
 from ..models import Alert, decoded_event_fields
+from ..suricata import EVIDENCE_LIMIT, is_suricata, suricata_event_fields
 from ..ai.schemas import AIAnalysis
 
 
@@ -117,7 +119,15 @@ def build_markdown_report(
     # Windows EventChannel alerts carry no full_log; their decoded fields are
     # the only record of what actually happened.
     fields = decoded_event_fields(alert)
-    if alert.full_log and alert.full_log.strip():
+    if is_suricata(alert):
+        network_fields = suricata_event_fields(alert)
+        lines += [EVIDENCE_LIMIT, ""]
+        if network_fields:
+            evidence = json.dumps(network_fields, indent=2).replace("`", r"\u0060")
+            lines += ["```json", evidence, "```"]
+        else:
+            lines += ["_No allowlisted Suricata alert fields were available._"]
+    elif alert.full_log and alert.full_log.strip():
         lines += ["```", _truncate(alert.full_log), "```"]
     elif fields:
         lines += [f"- **{name}:** `{value}`" for name, value in fields.items()]
